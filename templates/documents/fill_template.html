@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ template.title }} - विवरण भर्नुहोस् | Nepali Nibedan{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 py-8 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Breadcrumbs -->
+        <nav class="flex text-sm text-slate-500 mb-4 nepali-font" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-2">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'home' %}" class="hover:text-emerald-600 flex items-center space-x-1.5">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>गृहपृष्ठ</span>
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center space-x-1">
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        <a href="{% url 'browse_templates' %}" class="hover:text-emerald-600 text-slate-500">ढाँचाहरू</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center space-x-1">
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        <span class="text-slate-800 font-semibold">{{ template.title }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <div class="flex items-center space-x-4">
+            <div class="p-3 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100">
+                <i data-lucide="edit-3" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 nepali-font leading-tight">
+                    {{ template.title }}
+                </h1>
+                <p class="text-sm text-slate-500 mt-1 nepali-font">
+                    कृपया तलका खाली ठाउँहरू भर्नुहोस्। तपाईंले भरेको विवरणको आधारमा निवेदन तयार पारिनेछ।
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        
+        <!-- Left: Dynamic Form Card -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-6">
+            <h2 class="text-lg font-bold text-slate-800 nepali-font flex items-center space-x-2">
+                <span class="w-2.5 h-5 bg-emerald-600 rounded-sm block"></span>
+                <span>निवेदनका विवरणहरू भर्नुहोस्</span>
+            </h2>
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-6" id="nibedan-form">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="p-4 bg-rose-50 text-rose-800 border border-rose-100 rounded-2xl text-sm nepali-font space-y-1">
+                    <h4 class="font-bold flex items-center space-x-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
+                        <span>कृपया फारममा भएका त्रुटिहरू मिलाउनुहोस्:</span>
+                    </h4>
+                    <ul class="list-disc list-inside pl-4 space-y-0.5 text-xs text-rose-700">
+                        {% for field, errors in form.errors.items %}
+                            <li>{{ errors|striptags }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Dynamic Form Fields -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {% for field in form %}
+                    <div class="space-y-2 {% if field.field.widget.attrs.rows %}sm:col-span-2{% endif %} flex flex-col justify-start">
+                        
+                        <!-- Label and Star -->
+                        <label for="{{ field.id_for_label }}" class="text-sm font-bold text-slate-700 nepali-font flex items-center justify-between">
+                            <span>
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span class="text-rose-500 font-sans">*</span>
+                                {% endif %}
+                            </span>
+                        </label>
+                        
+                        <!-- Input field -->
+                        <div class="relative w-full">
+                            {{ field }}
+                        </div>
+
+                        <!-- Help text -->
+                        {% if field.help_text %}
+                        <p class="text-xs text-slate-400 nepali-font">
+                            {{ field.help_text }}
+                        </p>
+                        {% endif %}
+
+                        <!-- Specific Field Error -->
+                        {% if field.errors %}
+                        <p class="text-xs text-rose-600 font-semibold nepali-font">
+                            {{ field.errors.as_text }}
+                        </p>
+                        {% endif %}
+
+                        <!-- Client-side Signature / File Previewer -->
+                        {% if "signature" in field.name or field.field.widget.input_type == "file" %}
+                        <div id="preview-box-{{ field.name }}" class="hidden mt-3 p-3 bg-slate-50 border border-gray-150 rounded-2xl flex flex-col items-center justify-center space-y-2">
+                            <span class="text-xs text-slate-400 font-bold nepali-font">अपलोड गरिएको पूर्वावलोकन (Preview):</span>
+                            <img id="img-preview-{{ field.name }}" src="" alt="Preview" class="max-h-24 max-w-full rounded-lg border border-gray-200 bg-white">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Submit Action Button -->
+                <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                    <a href="{% url 'home' %}" class="px-6 py-3.5 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-2xl font-bold text-sm transition-all nepali-font">
+                        रद्द गर्नुहोस्
+                    </a>
+                    
+                    <button type="submit" id="submit-btn" class="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-bold text-sm shadow-xl shadow-emerald-600/15 hover:shadow-emerald-700/25 transform hover:-translate-y-0.5 transition-all flex items-center space-x-2 nepali-font">
+                        <i data-lucide="file-check" class="w-4 h-4"></i>
+                        <span>निवेदनको पूर्वावलोकन हेर्नुहोस्</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right: Help Guidelines -->
+        <div class="space-y-6">
+            
+            <!-- Quick Tips Card -->
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+                <div class="p-3 bg-emerald-50 text-emerald-700 rounded-2xl border border-emerald-100 w-fit">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800 nepali-font">कागजात भर्दा ध्यान दिनुपर्ने कुराहरू:</h3>
+                
+                <ul class="space-y-3 text-sm text-slate-600 nepali-font font-light pl-1 leading-relaxed">
+                    <li class="flex items-start space-x-2.5">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                        <span>तारा चिन्ह (<span class="text-rose-500 font-sans">*</span>) भएका विवरणहरू अनिवार्य भर्नुपर्छ।</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                        <span>मिति भर्दा नेपालका लागि वि.सं. (BS) वा इ.सं. (AD) अनुकूलता अनुसार भर्न सक्नुहुन्छ।</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                        <span>हस्ताक्षर राख्नको लागि एउटा सेतो पानामा हस्ताक्षर गरी मोबाइलबाट फोटो खिचेर अपलोड गर्नुहोस् (PNG/JPG फाइल)।</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                        <span>अर्को चरणमा तपाईंले तयार भएको निवेदन पूर्ण रूपमा सम्पादन गर्न पाउनुहुनेछ।</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Preview Flow Indicator -->
+            <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-slate-300 rounded-3xl p-6 space-y-5 shadow-lg border border-emerald-500/10">
+                <h3 class="text-white text-sm font-bold tracking-wider uppercase nepali-font">सिर्जना प्रक्रिया</h3>
+                
+                <div class="space-y-4 text-xs.5 nepali-font">
+                    <div class="flex items-center space-x-3 text-emerald-400">
+                        <div class="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center font-bold font-sans">१</div>
+                        <span class="font-bold">विवरण फारम भर्ने (अहिलेको चरण)</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold font-sans">२</div>
+                        <span>कागजातको प्रत्यक्ष सम्पादन र पूर्वावलोकन (Preview)</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold font-sans">३</div>
+                        <span>प्रिन्ट-तयार व्यावसायिक PDF डाउनलोड</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live image preview script for signature uploads
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInputs = document.querySelectorAll('input[type="file"]');
+        
+        fileInputs.forEach(input => {
+            input.addEventListener("change", function (e) {
+                const fieldName = input.name;
+                const previewBox = document.getElementById("preview-box-" + fieldName);
+                const imgPreview = document.getElementById("img-preview-" + fieldName);
+                
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function (event) {
+                        if (imgPreview && previewBox) {
+                            imgPreview.src = event.target.result;
+                            previewBox.classList.remove("hidden");
+                        }
+                    }
+                    
+                    reader.readAsDataURL(e.target.files[0]);
+                } else {
+                    if (previewBox) {
+                        previewBox.classList.add("hidden");
+                    }
+                }
+            });
+        });
+
+        // Add spinner on submit
+        const form = document.getElementById("nibedan-form");
+        const submitBtn = document.getElementById("submit-btn");
+
+        form.addEventListener("submit", function () {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>लोड हुँदैछ...</span>
+            `;
+        });
+    });
+</script>
+{% endblock %}

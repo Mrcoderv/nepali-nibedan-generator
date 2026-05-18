@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}मेरो ड्यासबोर्ड (Dashboard) | Nepali Nibedan{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    
+    <!-- User Welcome Header Card -->
+    <div class="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 border border-emerald-500/10 shadow-xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-center gap-6">
+        
+        <!-- Shape -->
+        <div class="absolute -right-20 -bottom-20 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
+
+        <div class="flex items-center space-x-4">
+            <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20">
+                <i data-lucide="user" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <span class="text-xs text-emerald-400 font-bold tracking-wider uppercase block nepali-font">कागजात व्यवस्थापन</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight nepali-font block">स्वागत छ, {{ user.username }}!</h1>
+                <p class="text-xs.5 text-slate-400 font-medium mt-0.5 block nepali-font">तपाईंले सिर्जना गर्नुभएका सबै कागजातहरू यहाँ सुरक्षित भण्डारण गरिएका छन्।</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-6 bg-slate-800/40 px-6 py-3 rounded-2xl border border-slate-700/30 text-center w-full sm:w-auto">
+            <div class="flex-1 sm:flex-initial">
+                <span class="text-2xl font-bold font-sans text-emerald-400 block">{{ submissions|length }}</span>
+                <span class="text-xs text-slate-400 font-medium block nepali-font">कुल कागजातहरू</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Panel -->
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-6">
+        <h2 class="text-lg font-bold text-slate-800 nepali-font flex items-center space-x-2">
+            <span class="w-2.5 h-5 bg-emerald-600 rounded-sm block"></span>
+            <span>तपाईंको कागजात डाउनलोड इतिहास</span>
+        </h2>
+
+        {% if submissions %}
+            <div class="overflow-x-auto rounded-2xl border border-gray-100">
+                <table class="min-w-full divide-y divide-gray-200 text-left text-sm nepali-font">
+                    <thead class="bg-slate-50 text-slate-600 font-bold">
+                        <tr>
+                            <th scope="col" class="px-6 py-4">कागजातको नाम (Template)</th>
+                            <th scope="col" class="px-6 py-4">सिर्जना गरिएको मिति</th>
+                            <th scope="col" class="px-6 py-4 text-right">कार्यहरू (Actions)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-150 text-slate-700">
+                        {% for submission in submissions %}
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center space-x-3">
+                                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="font-bold text-slate-800 text-xs.5">{{ submission.template.title }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-xs font-medium text-slate-500 font-sans">
+                                {{ submission.created_at|date:"Y-m-d H:i" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right space-x-2">
+                                
+                                <!-- Edit/Preview -->
+                                <a href="{% url 'preview_document' submission.id %}" class="inline-flex items-center px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all space-x-1">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
+                                    <span>सम्पादन/पूर्वावलोकन</span>
+                                </a>
+
+                                <!-- Instantly Download PDF -->
+                                {% if submission.generated_pdf %}
+                                <a href="{{ submission.generated_pdf.url }}" download class="inline-flex items-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/5 space-x-1">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>PDF डाउनलोड</span>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'preview_document' submission.id %}" class="inline-flex items-center px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition-all space-x-1">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin-slow"></i>
+                                    <span>PDF कम्पाइल गर्नुहोस्</span>
+                                </a>
+                                {% endif %}
+
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Empty State -->
+            <div class="flex flex-col items-center justify-center py-16 px-4 text-center space-y-5 border border-dashed border-slate-200 rounded-3xl">
+                <div class="p-4 bg-slate-50 text-slate-400 rounded-full">
+                    <i data-lucide="file-text" class="w-12 h-12"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-bold text-slate-800">तपाईंसँग कुनै कागजातहरू छैनन्</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto">
+                        कागजात सिर्जना सुरु गर्नको लागि गृहपृष्ठमा जानुहोस् र एउटा ढाँचा छनौट गर्नुहोस्।
+                    </p>
+                </div>
+                <a href="{% url 'home' %}" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition-all">
+                    नयाँ निवेदन छनौट गर्नुहोस्
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

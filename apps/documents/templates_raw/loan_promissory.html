@@ -1,0 +1,96 @@
+<div class="pdf-body" style="font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif;">
+    <h2 class="text-center" style="font-size: 18pt; font-weight: bold; margin-bottom: 25px; color: #0f172a; text-align: center;">लेनदेन तमसुक (Loan Agreement)</h2>
+
+    <p style="margin-bottom: 20px; line-height: 1.6; font-size: 11pt;">
+        लिखितम् आज मिति <strong>{{agreementDate}}</strong> मा हामी देहायका दुई पक्ष बीच यो लेनदेन तमसुक सम्पन्न भयो।
+    </p>
+
+    <div style="display: flex; gap: 20px; margin-bottom: 25px;">
+        <div style="flex: 1; border: 1px solid #e2e8f0; padding: 15px; border-radius: 12px; background-color: #f8fafc;">
+            <h4 style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a; font-size: 12pt;">१. ऋण दिने (साहु):</h4>
+            <p style="line-height: 1.5; margin: 0; font-size: 11pt;">
+                नाम: <strong>श्री/श्रीमती {{lenderName}}</strong><br>
+                ठेगाना: <strong>{{lenderAddress}}</strong><br>
+                ना.प्र.नं.: <strong>{{lenderCitizenshipNo}}</strong><br>
+                <span style="font-size: 9pt; color: #64748b;">(यसपछि "साहु" भनिने)</span>
+            </p>
+        </div>
+        
+        <div style="flex: 1; border: 1px solid #e2e8f0; padding: 15px; border-radius: 12px; background-color: #f8fafc;">
+            <h4 style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a; font-size: 12pt;">२. ऋण लिने (ऋणी):</h4>
+            <p style="line-height: 1.5; margin: 0; font-size: 11pt;">
+                नाम: <strong>श्री/श्रीमती {{borrowerName}}</strong><br>
+                ठेगाना: <strong>{{borrowerAddress}}</strong><br>
+                ना.प्र.नं.: <strong>{{borrowerCitizenshipNo}}</strong><br>
+                <span style="font-size: 9pt; color: #64748b;">(यसपछि "ऋणी" भनिने)</span>
+            </p>
+        </div>
+    </div>
+
+    <p style="margin-bottom: 20px; line-height: 1.8; text-align: justify; font-size: 11pt;">
+        आज साहु <strong>{{lenderName}}</strong> सँग ऋणी <strong>{{borrowerName}}</strong> लाई <strong>{{purpose}}</strong> को लागि रकम आवश्यक परेको हुँदा, साहुको स्वइच्छाले नगद रु. <strong>{{loanAmount}}</strong> (अक्षरेपी <strong>{{loanAmountInWords}}</strong>) ऋणीलाई कर्जा (ऋण) स्वरुप उपलब्ध गराएको र ऋणीले सो रकम बुझि लिई देहायका शर्तहरु पालना गर्न मन्जुर भई यो तमसुक लेखिएको छ।
+    </p>
+
+    <h4 style="font-weight: bold; color: #0f172a; font-size: 12pt; margin-bottom: 10px;">शर्तहरु:</h4>
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 10.5pt; line-height: 1.6;">
+        <tr>
+            <td style="vertical-align: top; width: 25px; padding: 4px 0;">१.</td>
+            <td style="padding: 4px 0;">ऋणीले लिएको उक्त साँवा रकम रु. <strong>{{loanAmount}}</strong> आजको मितिदेखि <strong>{{repaymentDuration}}</strong> भित्र, अर्थात् मिति <strong>{{repaymentDueDate}}</strong> सम्ममा साहुलाई चुक्ता (फिर्ता) गरिसक्नु पर्नेछ।</td>
+        </tr>
+        <tr>
+            <td style="vertical-align: top; padding: 4px 0;">२.</td>
+            <td style="padding: 4px 0;">उक्त साँवा रकमको ब्याज (Interest) वापत मासिक/वार्षिक <strong>{{interestRate}}</strong>% का दरले हुन आउने ब्याज रकम पनि साहुलाई बुझाउन ऋणी मन्जुर छ।</td>
+        </tr>
+        <tr>
+            <td style="vertical-align: top; padding: 4px 0;">३.</td>
+            <td style="padding: 4px 0;">ऋणीले तोकिएको मिति भित्र साँवा तथा ब्याज रकम बुझाउन नसकेमा प्रचलित कानुन बमोजिम साहुले आफ्नो रकम असुल उपर गर्न सक्नेछ र सोको लागि लाग्ने सम्पूर्ण खर्च ऋणीले व्यहोर्नु पर्नेछ।</td>
+        </tr>
+        <tr>
+            <td style="vertical-align: top; padding: 4px 0;">४.</td>
+            <td style="padding: 4px 0;">(धितो भएमा) उक्त ऋण वापत ऋणीले आफ्नो नाममा रहेको <strong>{{collateralDetails}}</strong> धितो राखेको छ।</td>
+        </tr>
+    </table>
+
+    <p style="margin-bottom: 30px; font-style: italic; font-size: 11pt; line-height: 1.6;">
+        यो तमसुकको २ (दुई) प्रति तयार पारी, दुवै पक्षले राम्ररी पढी, बुझी सहीछाप गरी १/१ प्रति राखेका छौं।
+    </p>
+
+    <!-- Signatures -->
+    <div style="margin-top: 35px; display: flex; gap: 30px; margin-bottom: 30px;">
+        <div style="flex: 1; font-size: 11pt;">
+            <p style="font-weight: bold; color: #0f172a; margin-bottom: 5px;">ऋण दिने (साहु):</p>
+            <div style="height: 55px; margin-top: 5px; margin-bottom: 5px;">
+                {{ signature }}
+            </div>
+            <p style="margin: 2px 0;">दस्तखत: __________________</p>
+            <p style="margin: 2px 0;">नाम: <strong>{{lenderName}}</strong></p>
+        </div>
+        <div style="flex: 1; font-size: 11pt;">
+            <p style="font-weight: bold; color: #0f172a; margin-bottom: 5px;">ऋण लिने (ऋणी):</p>
+            <div style="height: 55px; margin-top: 5px; margin-bottom: 5px; border-bottom: 1px dashed #ccc;"></div>
+            <p style="margin: 2px 0;">दस्तखत: __________________</p>
+            <p style="margin: 2px 0;">नाम: <strong>{{borrowerName}}</strong></p>
+        </div>
+    </div>
+
+    <!-- Witnesses -->
+    <div style="margin-top: 30px; display: flex; gap: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; margin-bottom: 25px;">
+        <div style="flex: 1; font-size: 10.5pt; line-height: 1.5;">
+            <p style="font-weight: bold; color: #64748b; margin-bottom: 8px;">साक्षी १:</p>
+            <p style="margin: 2px 0;">दस्तखत: __________________</p>
+            <p style="margin: 2px 0;">नाम: <strong>{{witness1Name}}</strong></p>
+            <p style="font-size: 9.5pt; color: #64748b; margin: 2px 0;">ठेगाना: {{witness1Address}}</p>
+        </div>
+        <div style="flex: 1; font-size: 10.5pt; line-height: 1.5;">
+            <p style="font-weight: bold; color: #64748b; margin-bottom: 8px;">साक्षी २:</p>
+            <p style="margin: 2px 0;">दस्तखत: __________________</p>
+            <p style="margin: 2px 0;">नाम: <strong>{{witness2Name}}</strong></p>
+            <p style="font-size: 9.5pt; color: #64748b; margin: 2px 0;">ठेगाना: {{witness2Address}}</p>
+        </div>
+    </div>
+
+    <!-- Legal Ending Date -->
+    <p style="text-align: right; font-style: italic; font-size: 11pt; margin-top: 20px; color: #0f172a;">
+        इति सम्वत् <strong>{{agreementYear}}</strong> साल <strong>{{agreementMonth}}</strong> महिना <strong>{{agreementDay}}</strong> गते रोज <strong>{{agreementDayOfWeek}}</strong> शुभम्।
+    </p>
+</div>

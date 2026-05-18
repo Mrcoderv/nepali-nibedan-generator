@@ -1,0 +1,27 @@
+<div class="pdf-date">मिति: {{ current_date }}</div>
+<div class="pdf-salutation">श्रीमान् वडा अध्यक्ष ज्यू,</div>
+<div class="pdf-salutation">वडा कार्यालय नं. {{ ward_number }},</div>
+
+<div class="pdf-subject">विषय: विवाह दर्ता सिफारिस पाउँ।</div>
+
+<div class="pdf-body">
+    महोदय,
+    उपरोक्त सम्बन्धमा हामी दुवै पक्ष (दुलाहा श्री <strong>{{ groom_name }}</strong> र दुलही श्रीमती <strong>{{ bride_name }}</strong>) यसै वडाका बासिन्दा रहेको व्यहोरा अनुरोध छ। हामी दुवै बीच आपसी सहमति र सामाजिक रीतिरिवाज अनुसार मिति <strong>{{ marriage_date }}</strong> मा शुभ-विवाह सम्पन्न भएको हो। हाल हामीलाई सम्बन्धित निकायमा विवाह दर्ता अभिलेख गराउन वडाको औपचारिक सिफारिस आवश्यक परेकाले यो संयुक्त निवेदन पेश गरेका छौं।
+</div>
+
+<div class="pdf-body">
+    तसर्थ, हाम्रो विवाह विवरण प्रमाणित गरी आवश्यक सिफारिस पत्र उपलब्ध गराई पाउन विनम्र अनुरोध गर्दछौं।
+</div>
+
+<div class="pdf-closing" style="display: flex; justify-content: space-between; align-items: flex-end;">
+    <div style="text-align: left;">
+        <div class="pdf-closing-text">दुलाहाको हस्ताक्षर,</div>
+        {{ signature }}
+        <div class="pdf-signer-name" style="margin-top: 10px;">{{ groom_name }}</div>
+    </div>
+    <div style="text-align: right;">
+        <div class="pdf-closing-text">दुलहीको हस्ताक्षर,</div>
+        <div style="height: 45px; border-bottom: 1px dashed #ccc; width: 150px; margin-left: auto; margin-bottom: 5px;"></div>
+        <div class="pdf-signer-name">{{ bride_name }}</div>
+    </div>
+</div>

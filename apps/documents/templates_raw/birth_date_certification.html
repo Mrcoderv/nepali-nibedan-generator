@@ -1,0 +1,20 @@
+<div class="pdf-date">मिति: {{ current_date }}</div>
+<div class="pdf-salutation">श्रीमान् वडा अध्यक्ष ज्यू,</div>
+<div class="pdf-salutation">वडा कार्यालय नं. {{ ward_number }},</div>
+
+<div class="pdf-subject">विषय: जन्ममिति प्रमाणित सिफारिस पाउँ।</div>
+
+<div class="pdf-body">
+    महोदय,
+    उपरोक्त सम्बन्धमा म निवेदक यसै वडाको स्थायी बासिन्दा रही मेरो जन्म मिति <strong>{{ date_of_birth }}</strong> मा भएको हो। मेरो बुबा श्री <strong>{{ father_name }}</strong> र आमा श्रीमती <strong>{{ mother_name }}</strong> को कोखबाट मेरो जन्म <strong>{{ birth_place }}</strong> मा भएको हो। हाल मलाई अध्ययन तथा सरकारी कामकाजका लागि आधिकारिक जन्ममिति प्रमाणित सिफारिस आवश्यक परेकाले यो निवेदन पेश गरेको छु।
+</div>
+
+<div class="pdf-body">
+    तसर्थ, मेरो जन्म विवरण प्रमाणित गरी वडाको सिफारिस पत्र उपलब्ध गराई पाउन विनम्र अनुरोध गर्दछु।
+</div>
+
+<div class="pdf-closing">
+    <div class="pdf-closing-text">निवेदक,</div>
+    {{ signature }}
+    <div class="pdf-signer-name">{{ applicant_name }}</div>
+</div>

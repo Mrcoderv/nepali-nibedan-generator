@@ -1,0 +1,21 @@
+<div class="pdf-date">मिति: {{ last_working_day }}</div>
+<div class="pdf-salutation">श्रीमान् निर्देशक ज्यू,</div>
+<div class="pdf-salutation">मानव संसाधन विभाग,</div>
+
+<div class="pdf-subject">विषय: राजीनामा सम्बन्धमा।</div>
+
+<div class="pdf-body">
+    महोदय,
+    म विगत केही समयदेखि यस संस्थामा <strong>{{ designation }}</strong> पदमा आबद्ध भई आफ्नो पदीय जिम्मेवारी वहन गर्दै आइरहेको व्यहोरा अवगत नै छ। मेरो व्यक्तिगत तथा पारिवारिक विशेष कारणवश मैले आफ्नो पदबाट सेवा निरन्तर राख्न नसक्ने भएकाले यो राजीनामा पत्र पेश गरेको छु। मेरो अन्तिम कार्यदिन आगामी मिति <strong>{{ last_working_day }}</strong> रहनेछ।
+</div>
+
+<div class="pdf-body">
+    संस्थामा काम गर्दा मैले पाएको सहयोग, सिकाइ र अनुभव मेरो करियरका लागि अत्यन्त फलदायी रह्यो। यसका लागि संस्था र सम्पुर्ण सहकर्मी साथीहरू प्रति हार्दिक आभार प्रकट गर्दछु।
+</div>
+
+<div class="pdf-closing">
+    <div class="pdf-closing-text">शुभचिन्तक,</div>
+    {{ signature }}
+    <div class="pdf-signer-name">{{ employee_name }}</div>
+    <div class="pdf-signer-title">{{ designation }}</div>
+</div>

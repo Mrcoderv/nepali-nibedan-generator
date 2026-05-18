@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}नेपाली निवेदन जनरेटर - Sajilo Nibedan Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white py-16 sm:py-24">
+    
+    <!-- Background Abstract Shapes -->
+    <div class="absolute inset-0 opacity-15">
+        <div class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-emerald-500 blur-3xl animate-spin-slow"></div>
+        <div class="absolute top-60 right-10 w-80 h-80 rounded-full bg-blue-500 blur-3xl animate-float"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        
+        <!-- Badge -->
+        <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 nepali-font">
+            <span class="flex h-2 w-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+            सजिलो र छिटो नि:शुल्क सेवा
+        </span>
+
+        <!-- Title -->
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight nepali-font leading-tight max-w-4xl mx-auto">
+            तपाईंको प्रशासनिक कामलाई अब <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">सजिलो बनाउनुहोस्</span>
+        </h1>
+        
+        <!-- Subtitle -->
+        <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto nepali-font font-light">
+            बिदा निवेदन, राजीनामा, विभिन्न सिफारिसहरू र व्यावहारिक पत्रहरू सजिलै छनोट गर्नुहोस्, विवरण भर्नुहोस् र तुरुन्तै व्यावसायिक नेपाली PDF डाउनलोड गर्नुहोस्।
+        </p>
+
+        <!-- Search Form -->
+        <div class="max-w-2xl mx-auto pt-4 px-2">
+            <form action="{% url 'browse_templates' %}" method="GET" class="flex flex-col sm:flex-row items-center bg-white p-2.5 rounded-2xl shadow-xl gap-2 text-slate-800">
+                <div class="flex items-center flex-1 w-full px-3">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 mr-2"></i>
+                    <input type="text" name="q" placeholder="उदाहरणका लागि: बिदा निवेदन, सिफारिस पत्र..." class="w-full bg-transparent border-0 outline-none focus:ring-0 text-sm py-2 nepali-font" value="{{ query|default:'' }}">
+                </div>
+                <button type="submit" class="w-full sm:w-auto px-7 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center space-x-1 nepali-font">
+                    <span>खोज्नुहोस्</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Main Body: Categories & Templates list -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+    
+    <!-- Category Tabs Navigation -->
+    <div class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 nepali-font flex items-center space-x-2">
+            <span class="w-2.5 h-6 bg-emerald-600 rounded-md block"></span>
+            <span>श्रेणी अनुसार ब्राउज गर्नुहोस्</span>
+        </h2>
+        
+        <div class="flex flex-wrap gap-3 pt-2">
+            <!-- All Categories -->
+            <a href="{% url 'home' %}" class="px-5 py-3 rounded-2xl text-sm font-bold transition-all flex items-center space-x-2 {% if not active_category %}category-tab-active bg-emerald-600 text-white{% else %}bg-white border border-gray-100 text-slate-600 hover:border-emerald-500 hover:text-emerald-600{% endif %} nepali-font">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span>सबै ढाँचाहरू</span>
+            </a>
+            
+            {% for category in categories %}
+            <a href="{% url 'home' %}?category={{ category.slug }}" class="px-5 py-3 rounded-2xl text-sm font-bold transition-all flex items-center space-x-2 {% if active_category == category.slug %}category-tab-active bg-emerald-600 text-white{% else %}bg-white border border-gray-100 text-slate-600 hover:border-emerald-500 hover:text-emerald-600{% endif %} nepali-font">
+                <i data-lucide="{{ category.icon_name|default:'file-text' }}" class="w-4 h-4 text-emerald-500"></i>
+                <span>{{ category.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Templates Grid Section -->
+    <div class="space-y-6">
+        <div class="flex justify-between items-center">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800 nepali-font flex items-center space-x-2">
+                <span class="w-2.5 h-6 bg-emerald-600 rounded-md block"></span>
+                <span>उपलब्ध निवेदन ढाँचाहरू</span>
+            </h2>
+            <a href="{% url 'browse_templates' %}" class="text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center space-x-1 transition-colors nepali-font">
+                <span>सबै हेर्नुहोस्</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+
+        {% if templates %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for template in templates %}
+                <div class="glass-card flex flex-col h-full rounded-3xl overflow-hidden relative p-6 space-y-5 bg-white">
+                    
+                    <!-- Category Tag -->
+                    <div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 nepali-font">
+                            <i data-lucide="{{ template.category.icon_name|default:'file' }}" class="w-3.5 h-3.5 mr-1 text-emerald-600"></i>
+                            {{ template.category.name }}
+                        </span>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-bold text-slate-800 nepali-font line-clamp-1 group-hover:text-emerald-600 transition-colors">
+                            {{ template.title }}
+                        </h3>
+                        <p class="text-sm text-slate-500 nepali-font leading-relaxed line-clamp-3">
+                            {{ template.description }}
+                        </p>
+                    </div>
+
+                    <!-- Spacer -->
+                    <div class="flex-grow"></div>
+
+                    <!-- Footer Action Button -->
+                    <div class="pt-4 border-t border-slate-50 flex items-center justify-between">
+                        <span class="text-xs text-slate-400 flex items-center space-x-1 nepali-font">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                            <span>२ मिनेट लाग्नेछ</span>
+                        </span>
+                        
+                        <a href="{% url 'fill_template' template.slug %}" class="px-5 py-2.5 bg-slate-900 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all hover:shadow-lg hover:shadow-emerald-600/10 flex items-center space-x-1.5 nepali-font group">
+                            <span>प्रयोग गर्नुहोस्</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty State UI -->
+            <div class="flex flex-col items-center justify-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-200 text-center space-y-5">
+                <div class="p-4 bg-slate-50 text-slate-400 rounded-full">
+                    <i data-lucide="file-warning" class="w-12 h-12"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-lg font-bold text-slate-800 nepali-font">कुनै पनि निवेदन ढाँचा भेटिएन</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto nepali-font">
+                        हामीले खोज्नुभएको कीवर्ड वा श्रेणीमा आधारित कुनै पनि ढाँचाहरू फेला पार्न सकेनौं। कृपया अर्को खोज शब्द प्रयास गर्नुहोस्।
+                    </p>
+                </div>
+                <a href="{% url 'home' %}" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition-all nepali-font">
+                    सबै ढाँचाहरू रिसेट गर्नुहोस्
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Platform Stats and Trust Indicators -->
+    <div class="bg-gradient-to-r from-emerald-50 via-teal-50/20 to-emerald-50 rounded-3xl p-8 sm:p-12 border border-emerald-100 flex flex-col md:flex-row justify-between items-center gap-8 shadow-sm">
+        <div class="max-w-md space-y-3 text-center md:text-left">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-800 nepali-font">व्यावसायिक कागजात सिर्जना अब सजिलो</h3>
+            <p class="text-sm text-slate-600 leading-relaxed nepali-font font-light">
+                कुनै कानुनी वा प्रशासनिक जटिलता बिना, सीधा आफैंले मिनेटमै नेपाली युनिकोड ढाँचामा कागजात तयार पारी प्रिन्ट गर्न तयार पार्नुहोस्।
+            </p>
+        </div>
+        <div class="grid grid-cols-3 gap-6 sm:gap-12 text-center">
+            <div class="space-y-1">
+                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-sans block">८+</span>
+                <span class="text-xs text-slate-500 font-medium block nepali-font">मुख्य ढाँचाहरू</span>
+            </div>
+            <div class="space-y-1">
+                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-sans block">100%</span>
+                <span class="text-xs text-slate-500 font-medium block nepali-font">सुरक्षित PDF</span>
+            </div>
+            <div class="space-y-1">
+                <span class="text-2xl sm:text-3xl font-extrabold text-emerald-700 font-sans block">A4</span>
+                <span class="text-xs text-slate-500 font-medium block nepali-font">प्रिन्ट फ्रेन्डली</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

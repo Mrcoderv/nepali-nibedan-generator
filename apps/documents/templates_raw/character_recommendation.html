@@ -1,0 +1,20 @@
+<div class="pdf-date">मिति: {{ date }}</div>
+<div class="pdf-salutation">श्रीमान् क्याम्पस प्रमुख ज्यू,</div>
+<div class="pdf-salutation">{{ school_name }},</div>
+
+<div class="pdf-subject">विषय: चारित्रिक प्रमाणपत्र सिफारिस सम्बन्धमा।</div>
+
+<div class="pdf-body">
+    महोदय,
+    म यसै क्याम्पसको भुतपुर्व विद्यार्थी रही मैले यहाँबाट मिति <strong>{{ passed_date }}</strong> मा रोल/प्रतीक नम्बर <strong>{{ roll_number }}</strong> अन्तर्गत परीक्षा उत्तीर्ण गरेको छु। हाल मलाई थप उच्च शिक्षा अध्ययनका लागि तथा अन्य विभिन्न प्रशासनिक कामकाजका लागि आधिकारिक चारित्रिक प्रमाणपत्र (Character Certificate) आवश्यक परेकाले यो निवेदन पेश गरेको छु।
+</div>
+
+<div class="pdf-body">
+    तसर्थ, मेरो शैक्षिक अभिलेख तथा यहाँ अध्ययन गर्दाको आचरण मूल्याङ्कन गरी सो सम्बन्धी प्रमाणपत्र उपलब्ध गराई पाउन विनम्र अनुरोध गर्दछु।
+</div>
+
+<div class="pdf-closing">
+    <div class="pdf-closing-text">भवदीय,</div>
+    {{ signature }}
+    <div class="pdf-signer-name">{{ student_name }}</div>
+</div>

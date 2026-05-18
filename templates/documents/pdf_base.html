@@ -1,0 +1,20 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>{{ template_title }}</title>
+    
+    <!-- WeasyPrint will resolve this stylesheet using absolute paths or the static root base path -->
+    <link rel="stylesheet" href="{% static 'css/pdf_style.css' %}">
+</head>
+<body>
+    
+    <!-- The actual document body compiled and formatted by the user -->
+    <div class="pdf-content-body">
+        {{ content|safe }}
+    </div>
+
+</body>
+</html>

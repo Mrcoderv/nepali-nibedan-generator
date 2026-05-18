@@ -1,0 +1,21 @@
+<div class="pdf-date">मिति: {{ date }}</div>
+<div class="pdf-salutation">श्रीमान् शाखा प्रबन्धक ज्यू,</div>
+<div class="pdf-salutation">{{ bank_name }},</div>
+
+<div class="pdf-subject">विषय: बैंक खाता खोल्नका लागि सिफारिस सम्बन्धमा।</div>
+
+<div class="pdf-body">
+    महोदय,
+    उपरोक्त सम्बन्धमा यस <strong>{{ organization_name }}</strong> मा आबद्ध रहनुभएका कर्मचारी/सदस्य श्री <strong>{{ account_holder_name }}</strong> (नागरिकता नं. <strong>{{ citizenship_no }}</strong>) को पदीय हैसियत <strong>{{ position }}</strong> रहेको र निजको आर्थिक कारोबार तथा पारिश्रमिक भुक्तानीका लागि संस्थाको नियम अनुसार बैंक खाता खोल्नु पर्ने भएकाले यो सिफारिस पत्र जारी गरिएको छ। निजले खाता खोले पश्चात् कार्यालय सम्बन्धी सम्पुर्ण कारोबारहरू सोही खाता मार्फत सुचारु गरिनेछ।
+</div>
+
+<div class="pdf-body">
+    तसर्थ, निजको नाममा बचत/चल्ती खाता खोली सहयोग गरिदिनुहुन हार्दिक अनुरोध गर्दछौं।
+</div>
+
+<div class="pdf-closing">
+    <div class="pdf-closing-text">सिफारिसकर्ता,</div>
+    {{ signature }}
+    <div class="pdf-signer-name">{{ organization_name }}</div>
+    <div class="pdf-signer-title">आधिकारिक सहीछाप</div>
+</div>

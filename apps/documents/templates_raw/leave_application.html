@@ -1,0 +1,22 @@
+<div class="pdf-date">मिति: {{ start_date }}</div>
+<div class="pdf-salutation">श्रीमान् विभाग प्रमुख ज्यू,</div>
+<div class="pdf-salutation">{{ department }} विभाग,</div>
+<div class="pdf-salutation">काठमाडौँ।</div>
+
+<div class="pdf-subject">विषय: बिदा सम्बन्धमा।</div>
+
+<div class="pdf-body">
+    महोदय,
+    उपरोक्त सम्बन्धमा म यस कार्यालयको <strong>{{ position }}</strong> पदमा कार्यरत कर्मचारी रहेको व्यहोरा अवगत नै छ। मेरो व्यक्तिगत घरायसी काम विशेषका कारणले गर्दा आगामी मिति <strong>{{ start_date }}</strong> देखि कुल <strong>{{ days_requested }}</strong> दिनसम्म कार्यालयमा उपस्थित भई काम गर्न असमर्थ भएकोले यो बिदाको निवेदन पेश गरेको छु। मेरो अनुपस्थितिमा हुने दैनिक कार्यहरू विभागकै अन्य कर्मचारी साथीहरूसँग समन्वय गरी मिलाएको जानकारी गराउँदछु।
+</div>
+
+<div class="pdf-body">
+    तसर्थ, मेरो उक्त बिदा स्वीकृत गरिदिनुहुन विनम्र अनुरोध गर्दछु।
+</div>
+
+<div class="pdf-closing">
+    <div class="pdf-closing-text">भवदीय,</div>
+    {{ signature }}
+    <div class="pdf-signer-name">{{ applicant_name }}</div>
+    <div class="pdf-signer-title">{{ position }}</div>
+</div>

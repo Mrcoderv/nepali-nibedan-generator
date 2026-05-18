@@ -1,0 +1,128 @@
+@font-face {
+    font-family: 'Noto Sans Devanagari';
+    src: url('../fonts/NotoSansDevanagari-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Noto Sans Devanagari';
+    src: url('../fonts/NotoSansDevanagari-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@page {
+    size: A4;
+    margin: 20mm 20mm 20mm 20mm;
+    @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: 'Noto Sans Devanagari', sans-serif;
+        font-size: 9pt;
+        color: #666666;
+    }
+}
+
+body {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 13pt;
+    line-height: 1.8;
+    color: #1a1a1a;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+}
+
+/* Formal Header and Meta Details */
+.pdf-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.pdf-header h1 {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #b91c1c; /* Crimson color for traditional look */
+    margin: 0 0 5px 0;
+}
+
+.pdf-header p {
+    font-size: 11pt;
+    margin: 2px 0;
+    color: #4b5563;
+}
+
+/* Red-Blue Government Ribbon line */
+.pdf-ribbon {
+    height: 3px;
+    border-top: 2px solid #b91c1c;
+    border-bottom: 1px solid #1d4ed8;
+    margin: 10px 0 25px 0;
+}
+
+/* General Layout Elements */
+.pdf-date {
+    text-align: right;
+    font-size: 12pt;
+    margin-bottom: 20px;
+}
+
+.pdf-salutation {
+    font-size: 13pt;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.pdf-subject {
+    text-align: center;
+    font-size: 14pt;
+    font-weight: bold;
+    text-decoration: underline;
+    margin: 20px 0;
+}
+
+.pdf-body {
+    font-size: 13pt;
+    text-align: justify;
+    margin-bottom: 30px;
+    text-indent: 1.5cm;
+}
+
+.pdf-closing {
+    float: right;
+    width: 220px;
+    text-align: left;
+    margin-top: 40px;
+    page-break-inside: avoid;
+}
+
+.pdf-closing-text {
+    margin-bottom: 45px;
+}
+
+.pdf-signature-img {
+    max-width: 180px;
+    max-height: 80px;
+    display: block;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #cccccc;
+}
+
+.pdf-signer-name {
+    font-weight: bold;
+    font-size: 13pt;
+}
+
+.pdf-signer-title {
+    font-size: 11pt;
+    color: #4b5563;
+}
+
+/* Utilities to prevent orphan lines */
+h1, h2, h3, h4 {
+    page-break-after: avoid;
+}
+
+p {
+    margin-bottom: 15px;
+}
