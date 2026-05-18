@@ -12,9 +12,6 @@ from django.utils.safestring import mark_safe
 from .models import Category, DocumentTemplate, TemplateField, DocumentSubmission
 from .forms import DynamicDocumentForm
 
-# WeasyPrint PDF library
-from weasyprint import HTML, CSS
-
 class HomeView(ListView):
     model = DocumentTemplate
     template_name = 'home.html'
@@ -150,10 +147,17 @@ class PreviewDocumentView(View):
         })
 
 import mimetypes
-import weasyprint
 from urllib.parse import urlparse
 
+
+def _load_weasyprint():
+    """Import WeasyPrint lazily so app startup/migrations don't fail."""
+    import weasyprint
+    from weasyprint import HTML
+    return weasyprint, HTML
+
 def django_url_fetcher(url, timeout=10, ssl_context=None):
+    weasyprint, _ = _load_weasyprint()
     parsed_url = urlparse(url)
     
     # Handle media files locally to prevent single-threaded deadlocks
@@ -207,6 +211,14 @@ def django_url_fetcher(url, timeout=10, ssl_context=None):
 class GeneratePDFView(View):
     def post(self, request, submission_id):
         submission = get_object_or_404(DocumentSubmission, id=submission_id)
+
+        try:
+            _, HTML = _load_weasyprint()
+        except Exception as e:
+            return HttpResponse(
+                f"PDF service unavailable on this server: {str(e)}",
+                status=503,
+            )
         
         # Get customized HTML from inline page editor
         editable_html = request.POST.get('editable_html', '')
