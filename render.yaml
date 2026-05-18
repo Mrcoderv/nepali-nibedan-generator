@@ -17,7 +17,6 @@ services:
         generateValue: true
       - key: ALLOWED_HOSTS
         value: "*"
-    aptConfigPath: apt.txt
 
 databases:
   - name: nepali-nibedan-db
