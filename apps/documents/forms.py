@@ -36,11 +36,12 @@ class DynamicDocumentForm(forms.Form):
                     widget=forms.Textarea(attrs=widget_attrs)
                 )
             elif field.field_type == 'date':
-                widget_attrs['type'] = 'date'
-                form_field = forms.DateField(
+                widget_attrs['class'] += ' nepali-datepicker'
+                widget_attrs['autocomplete'] = 'off'
+                form_field = forms.CharField(
                     label=field.label,
                     required=field.required,
-                    widget=forms.DateInput(attrs=widget_attrs)
+                    widget=forms.TextInput(attrs=widget_attrs)
                 )
             elif field.field_type == 'select':
                 choices = [(choice, choice) for choice in field.get_choices()]

@@ -3,7 +3,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, View
 from django.contrib import messages
 from django.template import Template, Context
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
@@ -11,6 +11,62 @@ from django.utils.safestring import mark_safe
 
 from .models import Category, DocumentTemplate, TemplateField, DocumentSubmission
 from .forms import DynamicDocumentForm
+
+ENGLISH_TO_NEPALI_DIGITS = {
+    '0': '०', '1': '१', '2': '२', '3': '३', '4': '४',
+    '5': '५', '6': '६', '7': '७', '8': '८', '9': '९'
+}
+
+NEPALI_MONTHS = {
+    '01': 'वैशाख', '1': 'वैशाख', '०१': 'वैशाख', '१': 'वैशाख',
+    '02': 'जेठ', '2': 'जेठ', '०२': 'जेठ', '२': 'जेठ',
+    '03': 'असार', '3': 'असार', '०३': 'असार', '३': 'असार',
+    '04': 'साउन', '4': 'साउन', '०४': 'साउन', '४': 'साउन',
+    '05': 'भदौ', '5': 'भदौ', '०५': 'भदौ', '५': 'भदौ',
+    '06': 'असोज', '6': 'असोज', '०६': 'असोज', '६': 'असोज',
+    '07': 'कात्तिक', '7': 'कात्तिक', '०७': 'कात्तिक', '७': 'कात्तिक',
+    '08': 'मङ्सिर', '8': 'मङ्सिर', '०८': 'मङ्सिर', '८': 'मङ्सिर',
+    '09': 'पुस', '9': 'पुस', '०९': 'पुस', '९': 'पुस',
+    '10': 'माघ', '१०': 'माघ',
+    '11': 'फागुन', '११': 'फागुन',
+    '12': 'चैत', '१२': 'चैत'
+}
+
+def to_nepali_digits(num_str):
+    return ''.join(ENGLISH_TO_NEPALI_DIGITS.get(char, char) for char in str(num_str))
+
+def format_nepali_date_to_words(date_str):
+    if not date_str:
+        return ""
+    
+    date_str = str(date_str).replace('/', '-')
+    
+    # If already formatted, return as is
+    if "साल" in date_str or "गते" in date_str:
+        return date_str
+        
+    parts = date_str.split('-')
+    if len(parts) == 3:
+        year, month, day = parts
+        nepali_year = to_nepali_digits(year.strip())
+        
+        month_key = month.strip()
+        nepali_month = NEPALI_MONTHS.get(month_key, month_key)
+        if nepali_month == month_key and month_key.startswith('0'):
+            nepali_month = NEPALI_MONTHS.get(month_key[1:], month_key)
+        elif nepali_month == month_key and month_key.startswith('०'):
+            nepali_month = NEPALI_MONTHS.get(month_key[1:], month_key)
+            
+        day_str = day.strip()
+        if day_str.startswith('0') and len(day_str) > 1:
+            day_str = day_str[1:]
+        elif day_str.startswith('०') and len(day_str) > 1:
+            day_str = day_str[1:]
+        nepali_day = to_nepali_digits(day_str)
+        
+        return f"{nepali_year} साल {nepali_month} {nepali_day} गते"
+        
+    return to_nepali_digits(date_str)
 
 class HomeView(ListView):
     model = DocumentTemplate
@@ -91,7 +147,11 @@ class FillTemplateView(View):
                 
                 # Format Date standard output
                 if field.field_type == 'date' and val:
-                    filled_data[field.name] = val.strftime('%Y-%m-%d')
+                    if hasattr(val, 'strftime'):
+                        date_str = val.strftime('%Y-%m-%d')
+                    else:
+                        date_str = str(val)
+                    filled_data[field.name] = format_nepali_date_to_words(date_str)
                 # Handle uploaded file / signature fields
                 elif field.field_type == 'signature' and val:
                     signature_file = val
@@ -269,3 +329,33 @@ class GeneratePDFView(View):
             
         except Exception as e:
             return HttpResponse(f"PDF सिर्जना गर्दा त्रुटि भयो: {str(e)}", status=500)
+
+class AddressDataView(View):
+    def get(self, request, *args, **kwargs):
+        import json
+        import os
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        data_dir = os.path.join(current_dir, "Nepallocallevelbreakdown")
+        
+        try:
+            with open(os.path.join(data_dir, "provinces.json"), "r", encoding="utf-8") as f:
+                provinces = json.load(f)
+            with open(os.path.join(data_dir, "districts.json"), "r", encoding="utf-8") as f:
+                districts = json.load(f)
+            with open(os.path.join(data_dir, "local_levels.json"), "r", encoding="utf-8") as f:
+                local_levels = json.load(f)
+            with open(os.path.join(data_dir, "local_level_type.json"), "r", encoding="utf-8") as f:
+                local_level_types = json.load(f)
+                
+            types_map = {t["local_level_type_id"]: t["nepali_name"] for t in local_level_types}
+            for l in local_levels:
+                type_name = types_map.get(l["local_level_type_id"], "")
+                l["full_nepali_name"] = f"{l['nepali_name']} {type_name}"
+                
+            return JsonResponse({
+                "provinces": provinces,
+                "districts": districts,
+                "local_levels": local_levels
+            })
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)

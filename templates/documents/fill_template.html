@@ -3,6 +3,63 @@
 
 {% block title %}{{ template.title }} - विवरण भर्नुहोस् | Nepali Nibedan{% endblock %}
 
+{% block extra_css %}
+<link href="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/css/nepali.datepicker.v5.0.6.min.css" rel="stylesheet" type="text/css"/>
+<style>
+    /* Styling to make Nepali Datepicker align with our beautiful Tailwind/Emerald theme */
+    .ndp-nepali-calendar {
+        border-radius: 1.25rem !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        font-family: 'Noto Sans Devanagari', sans-serif !important;
+        padding: 12px !important;
+        background-color: #ffffff !important;
+    }
+    .ndp-header {
+        background: #0f172a !important; /* dark slate header */
+        color: #ffffff !important;
+        border-radius: 0.75rem !important;
+        padding: 6px 10px !important;
+    }
+    .ndp-header select {
+        color: #0f172a !important;
+        background-color: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        padding: 2px 4px !important;
+        font-weight: 600 !important;
+    }
+    .ndp-date {
+        border-radius: 0.5rem !important;
+        font-weight: 500 !important;
+        color: #334155 !important;
+        transition: all 0.15s ease !important;
+    }
+    .ndp-date:hover {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+    .ndp-selected {
+        background: #059669 !important; /* emerald primary */
+        color: #ffffff !important;
+        font-weight: bold !important;
+    }
+    .ndp-selected:hover {
+        background: #047857 !important;
+        color: #ffffff !important;
+    }
+    .ndp-current {
+        border: 1.5px solid #059669 !important;
+        color: #059669 !important;
+    }
+    .ndp-days-names {
+        font-weight: 700 !important;
+        color: #64748b !important;
+        margin-bottom: 4px !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="bg-slate-50 py-8 border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -188,9 +245,207 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/js/nepali.datepicker.v5.0.6.min.js" type="text/javascript"></script>
 <script>
+    // Address Autocomplete Helper Class
+    class AddressAutocomplete {
+        constructor(inputElement, type, addressData, relatedInput = null) {
+            this.input = inputElement;
+            this.type = type; // 'province', 'district', 'municipality'
+            this.data = addressData;
+            this.relatedInput = relatedInput; // paired input
+            this.dropdown = null;
+            this.init();
+        }
+        
+        init() {
+            // Ensure parent is relative
+            this.input.parentNode.classList.add('relative');
+            
+            // Create dropdown
+            this.dropdown = document.createElement('div');
+            this.dropdown.className = 'absolute z-50 left-0 right-0 mt-1.5 max-h-60 overflow-y-auto bg-white border border-slate-100 rounded-2xl shadow-2xl hidden divide-y divide-slate-50 focus:outline-none';
+            this.input.parentNode.appendChild(this.dropdown);
+            
+            // Listeners
+            this.input.addEventListener('focus', () => this.showOptions());
+            this.input.addEventListener('input', () => this.showOptions());
+            
+            // Hide when click outside
+            document.addEventListener('click', (e) => {
+                if (!this.input.contains(e.target) && !this.dropdown.contains(e.target)) {
+                    this.dropdown.classList.add('hidden');
+                }
+            });
+        }
+        
+        showOptions() {
+            const query = this.input.value.trim().toLowerCase();
+            let options = [];
+            
+            if (this.type === 'province') {
+                options = this.data.provinces;
+            } else if (this.type === 'district') {
+                options = this.data.districts;
+                // If there's a related province, filter districts by it
+                if (this.relatedInput) {
+                    const provinceVal = this.relatedInput.value.trim();
+                    const matchedProvince = this.data.provinces.find(p => 
+                        p.nepali_name === provinceVal || p.name.toLowerCase() === provinceVal.toLowerCase()
+                    );
+                    if (matchedProvince) {
+                        options = options.filter(d => d.province_id === matchedProvince.province_id);
+                    }
+                }
+            } else if (this.type === 'municipality') {
+                options = this.data.local_levels;
+                // If there's a related district, filter municipalities by it
+                if (this.relatedInput) {
+                    const districtVal = this.relatedInput.value.trim();
+                    const matchedDistrict = this.data.districts.find(d => 
+                        d.nepali_name === districtVal || d.name.toLowerCase() === districtVal.toLowerCase()
+                    );
+                    if (matchedDistrict) {
+                        options = options.filter(l => l.district_id === matchedDistrict.district_id);
+                    }
+                }
+            }
+            
+            // Filter options by query
+            const filtered = options.filter(opt => {
+                const name = opt.name.toLowerCase();
+                const nepaliName = opt.nepali_name.toLowerCase();
+                const fullName = (opt.full_nepali_name || '').toLowerCase();
+                return name.includes(query) || nepaliName.includes(query) || fullName.includes(query);
+            });
+            
+            this.dropdown.innerHTML = '';
+            if (filtered.length === 0) {
+                const noRes = document.createElement('div');
+                noRes.className = 'px-4 py-3 text-xs text-slate-400 font-bold nepali-font text-center';
+                noRes.textContent = 'कुनै फेला परेन';
+                this.dropdown.appendChild(noRes);
+            } else {
+                filtered.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-4 py-3 hover:bg-emerald-50/50 hover:text-emerald-700 text-slate-700 text-sm font-semibold transition-colors flex items-center justify-between border-none outline-none';
+                    
+                    const displayName = opt.full_nepali_name || opt.nepali_name;
+                    btn.innerHTML = `
+                        <span class="nepali-font">${displayName}</span>
+                        <span class="text-xs text-slate-400 font-light font-sans tracking-wide">${opt.name}</span>
+                    `;
+                    
+                    btn.addEventListener('click', () => {
+                        this.input.value = displayName;
+                        this.dropdown.classList.add('hidden');
+                        this.input.dispatchEvent(new Event('change'));
+                        
+                        // Clear matched downstream inputs if parent changes
+                        if (this.type === 'province') {
+                            const prefix = this.getPrefix();
+                            const distInput = document.querySelector(`input[name^="${prefix}"][name*="District" i], input[name^="${prefix}"][name*="district" i]`);
+                            if (distInput) {
+                                distInput.value = '';
+                                distInput.dispatchEvent(new Event('change'));
+                            }
+                        } else if (this.type === 'district') {
+                            const prefix = this.getPrefix();
+                            const muniInput = document.querySelector(`input[name^="${prefix}"][name*="Municipality" i], input[name^="${prefix}"][name*="municipality" i], input[name^="${prefix}"][name*="LocalLevel" i]`);
+                            if (muniInput) {
+                                muniInput.value = '';
+                                muniInput.dispatchEvent(new Event('change'));
+                            }
+                        }
+                    });
+                    
+                    this.dropdown.appendChild(btn);
+                });
+            }
+            
+            this.dropdown.classList.remove('hidden');
+        }
+        
+        getPrefix() {
+            const nameLower = this.input.name.toLowerCase();
+            if (nameLower.startsWith('applicant')) return 'applicant';
+            if (nameLower.startsWith('property')) return 'property';
+            if (nameLower.startsWith('land')) return 'land';
+            if (nameLower.startsWith('witness1')) return 'witness1';
+            if (nameLower.startsWith('witness2')) return 'witness2';
+            if (nameLower.startsWith('lender')) return 'lender';
+            if (nameLower.startsWith('borrower')) return 'borrower';
+            return '';
+        }
+    }
+
     // Live image preview script for signature uploads
     document.addEventListener("DOMContentLoaded", function () {
+        // Initialize Nepali Datepicker
+        const dateInputs = document.querySelectorAll('.nepali-datepicker');
+        dateInputs.forEach(input => {
+            input.NepaliDatePicker({
+                dateFormat: "%y-%m-%d",
+                closeOnDateSelect: true
+            });
+        });
+
+        // Initialize Address Autocomplete dropdowns dynamically
+        fetch('/api/address-data/')
+            .then(res => res.json())
+            .then(data => {
+                const textInputs = document.querySelectorAll('input[type="text"]');
+                
+                const getFieldType = (label, name) => {
+                    const text = (label + ' ' + name).toLowerCase();
+                    if (text.includes('प्रदेश') || text.includes('province')) return 'province';
+                    if (text.includes('जिल्ला') || text.includes('district')) return 'district';
+                    if (text.includes('नगरपालिका') || text.includes('गाउँपालिका') || text.includes('municipality') || text.includes('local level') || text.includes('न.पा.') || text.includes('गा.वि.स.') || text.includes('locallevel')) return 'municipality';
+                    return null;
+                };
+
+                const addressFields = {};
+                
+                textInputs.forEach(input => {
+                    const labelEl = document.querySelector(`label[for="${input.id}"]`);
+                    const labelText = labelEl ? labelEl.textContent : '';
+                    
+                    const fieldType = getFieldType(labelText, input.name);
+                    if (fieldType) {
+                        let prefix = 'default';
+                        const nameLower = input.name.toLowerCase();
+                        if (nameLower.startsWith('applicant')) prefix = 'applicant';
+                        else if (nameLower.startsWith('property')) prefix = 'property';
+                        else if (nameLower.startsWith('land')) prefix = 'land';
+                        else if (nameLower.startsWith('witness1')) prefix = 'witness1';
+                        else if (nameLower.startsWith('witness2')) prefix = 'witness2';
+                        else if (nameLower.startsWith('lender')) prefix = 'lender';
+                        else if (nameLower.startsWith('borrower')) prefix = 'borrower';
+                        else if (nameLower.startsWith('submitter')) prefix = 'submitter';
+                        
+                        if (!addressFields[prefix]) {
+                            addressFields[prefix] = {};
+                        }
+                        addressFields[prefix][fieldType] = input;
+                    }
+                });
+
+                Object.keys(addressFields).forEach(prefix => {
+                    const group = addressFields[prefix];
+                    if (group.province) {
+                        new AddressAutocomplete(group.province, 'province', data);
+                    }
+                    if (group.district) {
+                        new AddressAutocomplete(group.district, 'district', data, group.province);
+                    }
+                    if (group.municipality) {
+                        new AddressAutocomplete(group.municipality, 'municipality', data, group.district);
+                    }
+                });
+            })
+            .catch(err => console.error('Error loading address data:', err));
+
         const fileInputs = document.querySelectorAll('input[type="file"]');
         
         fileInputs.forEach(input => {
