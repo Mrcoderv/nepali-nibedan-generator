@@ -230,7 +230,7 @@ class GeneratePDFView(View):
                 sig_url = request.build_absolute_uri(submission.signature_file.url)
                 filled_data['signature'] = mark_safe(f'<img src="{sig_url}" class="pdf-signature-img" alt="Signature">')
             else:
-                filled_data['signature'] = ''
+                filled_data['signature'] = mark_safe('<div style="height: 40px; border-bottom: 1px dashed #ccc; margin-bottom: 5px;"></div>')
             
             body_template = Template(submission.template.body_template)
             context = Context(filled_data)
