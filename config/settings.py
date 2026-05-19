@@ -19,9 +19,9 @@ if env_file.exists():
 SECRET_KEY = env('SECRET_KEY', default='django-insecure-nepali-nibedan-key-change-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG', default=True)
+DEBUG = env('DEBUG', default=False)
 
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '0.0.0.0'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '0.0.0.0', '.vercel.app', '.netlify.app'])
 
 # Application definition
 INSTALLED_APPS = [
@@ -142,5 +142,10 @@ LOGOUT_REDIRECT_URL = 'home'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Render-specific configuration
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=['https://*.render.com', 'http://127.0.0.1:8000', 'http://localhost:8000'])
+# Deployment-specific configuration
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[
+    'https://*.render.com',
+    'https://*.vercel.app',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000'
+])
