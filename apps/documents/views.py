@@ -182,23 +182,26 @@ class PreviewDocumentView(View):
         submission = get_object_or_404(DocumentSubmission, id=submission_id)
         template = submission.template
 
-        # Compile dynamic body using Django's template engine
-        filled_data = dict(submission.filled_data)
-        
-        # Inject signature image tag if signature is uploaded
-        if submission.signature_file:
-            sig_url = request.build_absolute_uri(submission.signature_file.url)
-            filled_data['signature'] = mark_safe(f'<img src="{sig_url}" class="pdf-signature-img" alt="Signature">')
-        else:
-            filled_data['signature'] = mark_safe('<div style="height: 40px; border-bottom: 1px dashed #ccc; margin-bottom: 5px;"></div>')
+        if template:
+            # Compile dynamic body using Django's template engine
+            filled_data = dict(submission.filled_data)
+            
+            # Inject signature image tag if signature is uploaded
+            if submission.signature_file:
+                sig_url = request.build_absolute_uri(submission.signature_file.url)
+                filled_data['signature'] = mark_safe(f'<img src="{sig_url}" class="pdf-signature-img" alt="Signature">')
+            else:
+                filled_data['signature'] = mark_safe('<div style="height: 40px; border-bottom: 1px dashed #ccc; margin-bottom: 5px;"></div>')
 
-        # Render document template
-        try:
-            body_template = Template(template.body_template)
-            context = Context(filled_data)
-            rendered_body = body_template.render(context)
-        except Exception as e:
-            rendered_body = f"<p class='text-red-600 font-bold'>ढाँचा कम्पाइल गर्दा त्रुटि भयो: {str(e)}</p>"
+            # Render document template
+            try:
+                body_template = Template(template.body_template)
+                context = Context(filled_data)
+                rendered_body = body_template.render(context)
+            except Exception as e:
+                rendered_body = f"<p class='text-red-600 font-bold'>ढाँचा कम्पाइल गर्दा त्रुटि भयो: {str(e)}</p>"
+        else:
+            rendered_body = submission.custom_body or ""
 
         return render(request, 'documents/preview.html', {
             'submission': submission,
@@ -284,24 +287,28 @@ class GeneratePDFView(View):
         editable_html = request.POST.get('editable_html', '')
 
         if not editable_html:
-            # Fallback to compiled html if not passed
-            filled_data = dict(submission.filled_data)
-            if submission.signature_file:
-                sig_url = request.build_absolute_uri(submission.signature_file.url)
-                filled_data['signature'] = mark_safe(f'<img src="{sig_url}" class="pdf-signature-img" alt="Signature">')
+            if submission.template:
+                # Fallback to compiled html if not passed
+                filled_data = dict(submission.filled_data)
+                if submission.signature_file:
+                    sig_url = request.build_absolute_uri(submission.signature_file.url)
+                    filled_data['signature'] = mark_safe(f'<img src="{sig_url}" class="pdf-signature-img" alt="Signature">')
+                else:
+                    filled_data['signature'] = ''
+                
+                body_template = Template(submission.template.body_template)
+                context = Context(filled_data)
+                editable_html = body_template.render(context)
             else:
-                filled_data['signature'] = ''
-            
-            body_template = Template(submission.template.body_template)
-            context = Context(filled_data)
-            editable_html = body_template.render(context)
+                editable_html = submission.custom_body or ""
 
         # Render base HTML that goes to WeasyPrint
         # WeasyPrint needs absolute file paths or localhost URLs to resolve static files
         base_url = request.build_absolute_uri('/')
         
+        template_title = submission.template.title if submission.template else (submission.custom_title or "एआई-निर्मित निवेदन")
         context_data = {
-            'template_title': submission.template.title,
+            'template_title': template_title,
             'content': editable_html,
         }
         
@@ -316,7 +323,8 @@ class GeneratePDFView(View):
             pdf_bytes = html_obj.write_pdf()
             
             # File name slug
-            pdf_filename = f"{slugify(submission.template.title)}_{submission.id}.pdf"
+            title_slug = slugify(template_title) or "custom_document"
+            pdf_filename = f"{title_slug}_{submission.id}.pdf"
 
             # If user is authenticated, save the generated PDF under history records
             if request.user.is_authenticated:
@@ -359,3 +367,127 @@ class AddressDataView(View):
             })
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+
+class AIGeneratorView(View):
+    def get(self, request):
+        has_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+        return render(request, 'documents/ai_generator.html', {
+            'has_key': has_key
+        })
+
+    def post(self, request):
+        prompt = request.POST.get('prompt', '').strip()
+        doc_type = request.POST.get('doc_type', '').strip()
+        user_details = request.POST.get('user_details', '').strip()
+
+        if not prompt or not doc_type:
+            messages.error(request, "कृपया निवेदनको शीर्षक र विस्तृत विवरण दुबै भर्नुहोस्।")
+            return render(request, 'documents/ai_generator.html', {
+                'has_key': True,
+                'prompt': prompt,
+                'doc_type': doc_type,
+                'user_details': user_details
+            })
+
+        try:
+            generated_html = generate_document_content(prompt, doc_type, user_details)
+            
+            # Create submission without a template
+            submission = DocumentSubmission.objects.create(
+                template=None,
+                user=request.user if request.user.is_authenticated else None,
+                custom_title=doc_type,
+                custom_body=generated_html,
+                filled_data={}
+            )
+            
+            messages.success(request, "एआईले सफलतापूर्वक निवेदन तयार पारेको छ!")
+            return redirect('preview_document', submission_id=submission.id)
+        except Exception as e:
+            messages.error(request, f"निवेदन तयार गर्दा समस्या आयो: {str(e)}")
+            return render(request, 'documents/ai_generator.html', {
+                'has_key': True,
+                'prompt': prompt,
+                'doc_type': doc_type,
+                'user_details': user_details
+            })
+
+def generate_document_content(prompt, doc_type, user_details):
+    import os
+    import json
+    import urllib.request
+    
+    gemini_key = os.environ.get("GEMINI_API_KEY")
+    openai_key = os.environ.get("OPENAI_API_KEY")
+    
+    system_prompt = (
+        "You are an expert Nepali legal and formal document writer. Your task is to generate a formal "
+        "Nepali Nibedan (निवेदन) or formal document based on the user's description. "
+        "Follow these strict requirements:\n"
+        "1. Write the document completely in formal Nepali (Devanagari script).\n"
+        "2. Format the response strictly in clean HTML inside a <div> tag. DO NOT wrap it in markdown code blocks like ```html ... ``` or ```. Return only the raw HTML code.\n"
+        "3. Use standard Nepali formatting for a nibedan: date at the top right, recipient address/designation on the left, subject (विषय) centered, formal salutation (महोदय), structured body paragraphs, and formal closing (निवेदक) at the bottom.\n"
+        "4. Use clean and basic HTML elements: <p>, <strong>, <br>, <ul>, <li>. Do not add complex CSS styles or custom layout wrappers, as this HTML will be editable and converted to PDF using WeasyPrint.\n"
+        "5. Ensure the document is polished, free of typos, and ready to be printed."
+    )
+    
+    user_prompt = f"Document Type/Title: {doc_type}\nDetails & Context: {prompt}\n"
+    if user_details:
+        user_prompt += f"Personalization Info (Use these names/details in the document where appropriate):\n{user_details}"
+        
+    if gemini_key:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_key}"
+        headers = {"Content-Type": "application/json"}
+        payload = {
+            "contents": [{
+                "parts": [{
+                    "text": f"{system_prompt}\n\nUser request:\n{user_prompt}"
+                }]
+            }]
+        }
+        
+        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                res_data = json.loads(response.read().decode("utf-8"))
+                text = res_data["candidates"][0]["content"]["parts"][0]["text"]
+                return clean_ai_html(text)
+        except Exception as e:
+            raise Exception(f"Gemini API request failed: {str(e)}")
+            
+    elif openai_key:
+        url = "https://api.openai.com/v1/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {openai_key}"
+        }
+        payload = {
+            "model": "gpt-4o-mini",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            "temperature": 0.3
+        }
+        
+        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                res_data = json.loads(response.read().decode("utf-8"))
+                text = res_data["choices"][0]["message"]["content"]
+                return clean_ai_html(text)
+        except Exception as e:
+            raise Exception(f"OpenAI API request failed: {str(e)}")
+            
+    else:
+        raise Exception("No AI API keys configured. Please set GEMINI_API_KEY or OPENAI_API_KEY in your environment.")
+
+def clean_ai_html(html_text):
+    html_text = html_text.strip()
+    if html_text.startswith("```html"):
+        html_text = html_text[7:]
+    elif html_text.startswith("```"):
+        html_text = html_text[3:]
+    if html_text.endswith("```"):
+        html_text = html_text[:-3]
+    return html_text.strip()

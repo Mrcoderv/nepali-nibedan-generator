@@ -8,4 +8,5 @@ urlpatterns = [
     path('preview/<int:submission_id>/', views.PreviewDocumentView.as_view(), name='preview_document'),
     path('generate-pdf/<int:submission_id>/', views.GeneratePDFView.as_view(), name='generate_pdf'),
     path('api/address-data/', views.AddressDataView.as_view(), name='address_data'),
+    path('ai-generator/', views.AIGeneratorView.as_view(), name='ai_generator'),
 ]

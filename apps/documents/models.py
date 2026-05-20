@@ -71,13 +71,16 @@ class TemplateField(models.Model):
         return []
 
 class DocumentSubmission(models.Model):
-    template = models.ForeignKey(DocumentTemplate, on_delete=models.CASCADE, related_name='submissions')
+    template = models.ForeignKey(DocumentTemplate, on_delete=models.SET_NULL, blank=True, null=True, related_name='submissions')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True, related_name='submissions')
     filled_data = models.JSONField(default=dict, help_text="Stores user input for the template fields.")
     signature_file = models.ImageField(upload_to='signatures/', blank=True, null=True)
     generated_pdf = models.FileField(upload_to='generated_pdfs/', blank=True, null=True)
+    custom_title = models.CharField(max_length=200, blank=True, null=True, verbose_name="Custom Title")
+    custom_body = models.TextField(blank=True, null=True, verbose_name="Custom Body HTML")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         user_str = self.user.username if self.user else "Anonymous"
-        return f"Submission - {self.template.title} by {user_str} on {self.created_at.strftime('%Y-%m-%d %H:%M')}"
+        title = self.template.title if self.template else (self.custom_title or "Custom Document")
+        return f"Submission - {title} by {user_str} on {self.created_at.strftime('%Y-%m-%d %H:%M')}"

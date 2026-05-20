@@ -30,11 +30,18 @@
         </div>
 
         <div class="flex items-center space-x-3">
-            <!-- Edit Form Link -->
+            <!-- Edit Form Link / Back button -->
+            {% if template %}
             <a href="{% url 'fill_template' template.slug %}?edit_submission={{ submission.id }}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 nepali-font">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                 <span>फारममा फर्कनुहोस्</span>
             </a>
+            {% else %}
+            <a href="{% url 'ai_generator' %}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center space-x-1 nepali-font">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>एआई सहायकमा फर्कनुहोस्</span>
+            </a>
+            {% endif %}
 
             <!-- Download PDF Trigger Button -->
             <button type="button" id="download-trigger-btn" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-500/20 transform hover:-translate-y-0.5 transition-all flex items-center space-x-1.5 nepali-font">

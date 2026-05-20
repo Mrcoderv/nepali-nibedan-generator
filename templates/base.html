@@ -74,6 +74,10 @@
                         <i data-lucide="layout-grid" class="w-4 h-4"></i>
                         <span>निवेदन ढाँचाहरू</span>
                     </a>
+                    <a href="{% url 'ai_generator' %}" class="text-slate-600 hover:text-emerald-600 font-medium text-sm transition-colors nepali-font flex items-center space-x-1">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i>
+                        <span>एआई सहायक (AI Writer)</span>
+                    </a>
                 </nav>
 
                 <!-- Auth / Call to Actions -->
@@ -111,6 +115,10 @@
             </a>
             <a href="{% url 'browse_templates' %}" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-emerald-600 font-semibold nepali-font">
                 निवेदन ढाँचाहरू
+            </a>
+            <a href="{% url 'ai_generator' %}" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-emerald-600 font-semibold nepali-font flex items-center space-x-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-500"></i>
+                <span>एआई सहायक (AI Writer)</span>
             </a>
             <hr class="border-gray-100 my-2">
             {% if user.is_authenticated %}
